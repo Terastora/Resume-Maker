@@ -58,7 +58,8 @@ export async function ensureFonts(doc: ResumeDoc, design: Design): Promise<boole
       families.add(extra);
     }
     // Only faces covering characters in `text` are downloaded.
-    const sample = [...new Set(`${text}•–·|`)].join('');
+    // Spaces are left out because the Cyrillic and Greek faces claim them too.
+    const sample = [...new Set(`${text}•–·|`.replace(/\s/g, ''))].join('');
     await Promise.all(
       [...families].flatMap((f) => WEIGHTS.map((w) => document.fonts.load(`${w} 12px '${f}'`, sample))),
     );

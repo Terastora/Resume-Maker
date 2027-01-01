@@ -6,6 +6,7 @@
  * photograph become vector shapes and an image. There is no second layout that could disagree.
  */
 import { resolveDesign } from '../templates';
+import { fontFile } from './fontFiles';
 import type { ResumeDoc } from '../model/types';
 import { ensureFonts } from '../render/fonts';
 import { layoutDocument } from '../render/layout';
@@ -63,11 +64,7 @@ export async function exportPdf(source: ResumeDoc, options: PdfOptions = {}): Pr
   const layout = layoutDocument(doc);
   const chosen = options.pages ? layout.pages.filter((_, i) => options.pages!.includes(i + 1)) : layout.pages;
   if (!chosen.length) throw new Error('The selected page range contains no pages.');
-  const [{ default: PDFDocument }, { default: decompress }] = await Promise.all([
-    import('pdfkit'),
-    // PDFKit cannot subset compound glyphs in compressed files, so fonts are unpacked first.
-    import('woff2-encoder/decompress'),
-  ]);
+  const { default: PDFDocument } = await import('pdfkit');
 
   return withStage(layout.pages, async () => {
     const pdf = new PDFDocument({
@@ -81,7 +78,7 @@ export async function exportPdf(source: ResumeDoc, options: PdfOptions = {}): Pr
       font: '',
       info: { Title: doc.personal.name ? `${doc.personal.name} – Resume` : doc.name, Author: doc.personal.name },
     });
-    const fonts = new FontSet(pdf, decompress);
+    const fonts = new FontSet(pdf);
     await fonts.prepare(chosen);
     const chunks: BlobPart[] = [];
     const finished = new Promise<void>((resolve, reject) => {
@@ -107,16 +104,12 @@ interface FontkitFont {
 }
 
 /** Decompressed font files, kept for the session because exports are often repeated. */
-const fontFiles = new Map<string, Promise<Uint8Array>>();
 
 class FontSet {
   private faces = collectFaces();
   private choice = new Map<string, Face>();
 
-  constructor(
-    private pdf: Pdf,
-    private decompress: (data: ArrayBuffer) => Promise<Uint8Array>,
-  ) {}
+  constructor(private pdf: Pdf) {}
 
   private key = (cs: CSSStyleDeclaration, ch: string) => `${cs.fontFamily}|${cs.fontWeight}|${cs.fontStyle}|${ch}`;
 
@@ -155,15 +148,7 @@ class FontSet {
   }
 
   private async load(url: string): Promise<void> {
-    if (!fontFiles.has(url)) {
-      const file = fetch(url).then(async (r) => {
-        if (!r.ok) throw new Error(`Font download failed (${r.status}).`);
-        return this.decompress(await r.arrayBuffer());
-      });
-      file.catch(() => fontFiles.delete(url));
-      fontFiles.set(url, file);
-    }
-    this.pdf.registerFont(url, await fontFiles.get(url)!);
+    this.pdf.registerFont(url, await fontFile(url));
   }
 
   faceFor(cs: CSSStyleDeclaration, ch: string): Face | undefined {

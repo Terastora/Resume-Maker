@@ -60,6 +60,7 @@ export default defineConfig({
   plugins: [production()],
   // Loaded on demand; listing them avoids a page reload the first time each is used in development.
   optimizeDeps: { include: ['pdfkit', 'woff2-encoder/decompress', 'pdfjs-dist', 'fflate', 'lucide-preact'] },
+  worker: { format: 'es' },
   build: {
     target: 'es2022',
     // Fonts must stay separate files so only the ones in use are downloaded.
