@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
@@ -26,7 +26,23 @@ const CORE_FONT = /source-sans-3-latin-\d+-|(source-serif-4|ibm-plex-mono)-latin
 /** East Asian fonts and the PDF reader are large and rarely needed; they are kept after their first use. */
 const ON_DEMAND = /assets\/(400|700|pdf|pdf\.worker[^/]*)-[\w-]+\.(js|css)$/;
 
-/** Adds the content security policy and the service worker to production builds. */
+/** License texts of every package that can end up in the build, as those licenses require. */
+function licenses(): string {
+  const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8')) as {
+    packages: Record<string, { version?: string; license?: string; dev?: boolean; optional?: boolean }>;
+  };
+  return Object.entries(lock.packages)
+    .filter(([path, p]) => path && !p.dev && !p.optional)
+    .map(([path, p]) => {
+      const dir = new URL(`./${path}/`, import.meta.url);
+      const texts = readdirSync(dir).filter((f) => /^(licen[sc]e|notice)/i.test(f));
+      const title = `${path.replace(/^.*node_modules\//, '')} ${p.version} (${p.license ?? 'see below'})`;
+      return [title, ...texts.map((f) => readFileSync(new URL(f, dir), 'utf8').trim())].join('\n\n');
+    })
+    .join(`\n\n${'-'.repeat(80)}\n\n`);
+}
+
+/** Adds the content security policy, the service worker and license texts to production builds. */
 const production = (): Plugin => ({
   name: 'production-files',
   apply: 'build',
@@ -37,6 +53,7 @@ const production = (): Plugin => ({
     ],
   },
   generateBundle(_, bundle) {
+    this.emitFile({ type: 'asset', fileName: 'third-party-licenses.txt', source: licenses() });
     const files = Object.keys(bundle).filter(
       (f) => (/\.(js|css|wasm)$/.test(f) && !ON_DEMAND.test(f)) || CORE_FONT.test(f),
     );
