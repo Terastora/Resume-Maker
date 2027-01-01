@@ -7,6 +7,10 @@ npm run build
 
 Upload the contents of `dist/` to any static host. Paths are relative, so a subfolder works without configuration. HTTPS is needed for offline use.
 
+## Netlify
+
+[`netlify.toml`](../netlify.toml) contains the build command and output folder. They take precedence over the settings in the Netlify interface.
+
 ## GitHub Pages
 
 Add this as `.github/workflows/pages.yml` and choose **GitHub Actions** under **Settings → Pages**:
