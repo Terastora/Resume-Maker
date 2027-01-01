@@ -4,17 +4,31 @@ const SHELL = 'resume-studio-shell-__VERSION__';
 const ASSETS = 'resume-studio-assets';
 // shortcut: fonts of earlier versions stay in ASSETS; clear unused entries here if font packages change often.
 const FILES = ['__SHELL__'];
+const FONTS = ['__FONTS__'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(SHELL).then((cache) => cache.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))),
-  );
+  event.waitUntil(install());
 });
+
+async function install() {
+  const shell = await caches.open(SHELL);
+  await shell.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })));
+  // Fonts are shared between versions, so an update only downloads new ones.
+  const assets = await caches.open(ASSETS);
+  const stored = await Promise.all(FONTS.map((f) => assets.match(f, MATCH)));
+  await assets.addAll(FONTS.filter((_, i) => !stored[i]));
+}
 
 self.addEventListener('activate', (event) => {
   // Other applications on the same origin may have caches too, so only ours are removed.
   const old = (key) => key.startsWith('resume-studio-shell-') && key !== SHELL;
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter(old).map((k) => caches.delete(k)))));
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter(old).map((k) => caches.delete(k))))
+      // Lets the first visit keep other fonts it uses, not only later visits.
+      .then(() => self.clients.claim()),
+  );
 });
 
 /** The page asks for this after the person agrees to reload, so an update never interrupts editing. */

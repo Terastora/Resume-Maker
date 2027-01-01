@@ -31,6 +31,7 @@ The library figures come from the development server.
 
 ## Remaining costs
 
+- The first visit also downloads about 3 MB of fonts in the background, so every template works offline. Later versions download only fonts that changed.
 - The PDF writer (227 KB compressed) is loaded with the first export, and the PDF reader (444 KB plus a 1.3 MB worker) with the first PDF import or text check.
 - The build is about 30 MB, mostly East Asian fonts. Browsers download only the small parts a document needs.
 - The whole document is laid out again after each change. This stays within a few frames for resumes, but is not meant for documents of dozens of pages.
