@@ -85,6 +85,9 @@ for (const [name, width, height] of VIEWPORTS) {
     await check('library');
     await createExample(page);
     await check('editor');
+    // At "Width" zoom the page itself must fit as well.
+    await expect(page.locator('.sheet').first()).toBeAttached();
+    expect(await page.locator('.canvas').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   });
 }
 

@@ -9,9 +9,6 @@ import { useStore } from '../../state/store';
 import { resolveDesign } from '../../templates';
 import { layoutStore } from './layoutStore';
 
-const PAD = 24;
-const PAD_NARROW = 12;
-
 const matches = (el: HTMLElement, s: Selection) =>
   el.dataset.sec === s.section && (!s.entry || el.dataset.entry === s.entry);
 
@@ -46,14 +43,22 @@ export function Canvas({ doc, onPick }: { doc: ResumeDoc; onPick: () => void }) 
   const picked = useRef(false);
   const [layout, setLayout] = useState<Layout | null>(null);
   const [error, setError] = useState('');
-  const [box, setBox] = useState({ width: 0, height: 0 });
+  const [box, setBox] = useState({ width: 0, height: 0, padX: 0, padY: 0 });
   const zoom = useStore(app, (s) => s.prefs.zoom);
   const guides = useStore(app, (s) => s.prefs.guides);
   const selection = useStore(editor, (s) => s.selection);
 
   useLayoutEffect(() => {
     const el = scroller.current!;
-    const measure = () => setBox({ width: el.offsetWidth, height: el.offsetHeight });
+    const measure = () => {
+      const style = getComputedStyle(el);
+      setBox({
+        width: el.offsetWidth,
+        height: el.offsetHeight,
+        padX: parseFloat(style.paddingLeft),
+        padY: parseFloat(style.paddingTop),
+      });
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -94,14 +99,13 @@ export function Canvas({ doc, onPick }: { doc: ResumeDoc; onPick: () => void }) 
   }, [doc]);
 
   const geo = layout && geometry(layout.design);
-  const pad = box.width < 600 ? PAD_NARROW : PAD;
   const scrollbar = 14;
-  const fitWidth = geo ? (box.width - 2 * pad - scrollbar) / geo.width : 1;
+  const fitWidth = geo ? (box.width - 2 * box.padX - scrollbar) / geo.width : 1;
   const scale =
     zoom === 'width'
       ? Math.min(fitWidth, 1.6)
       : zoom === 'page' && geo
-        ? Math.min(fitWidth, (box.height - 2 * PAD) / geo.height)
+        ? Math.min(fitWidth, (box.height - 2 * box.padY) / geo.height)
         : Number(zoom) || 1;
 
   // Pages are plain DOM produced by the layout engine, so they are placed by hand.
