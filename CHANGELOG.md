@@ -1,5 +1,12 @@
 # Change log
 
+## 2.0.1
+
+### Fixed
+
+- Exporting a PDF offline failed for most templates, and for names with accented letters, until their fonts had been used online
+- A font that is missing offline is now explained instead of reported as "Failed to fetch"
+
 ## 2.0.0
 
 A complete rebuild. The original application is preserved in the branch `legacy/v1-original` and the tag `v1.0-original`.

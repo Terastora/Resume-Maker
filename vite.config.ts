@@ -20,8 +20,11 @@ const CSP = [
   "form-action 'none'",
 ].join('; ');
 
-/** Fonts used by the interface and the default templates, kept for offline use from the first visit. */
-const CORE_FONT = /source-sans-3-latin-\d+-|(source-serif-4|ibm-plex-mono)-latin-\d+-normal/;
+/**
+ * Fonts of every template for text in Latin script, kept for offline use from the first visit. Letters such as
+ * "ă" and some symbols are in separate files, so only files for other scripts are left out; they are kept once used.
+ */
+const OFFLINE_FONT = /assets\/(?!noto-|.*-(cyrillic|greek)-).*\.woff2$/;
 
 /** East Asian fonts and the PDF reader are large and rarely needed; they are kept after their first use. */
 const ON_DEMAND = /assets\/(400|700|pdf|pdf\.worker[^/]*)-[\w-]+\.(js|css)$/;
@@ -54,19 +57,22 @@ const production = (): Plugin => ({
   },
   generateBundle(_, bundle) {
     this.emitFile({ type: 'asset', fileName: 'third-party-licenses.txt', source: licenses() });
-    const files = Object.keys(bundle).filter(
-      (f) => (/\.(js|css|wasm)$/.test(f) && !ON_DEMAND.test(f)) || CORE_FONT.test(f),
-    );
+    const names = Object.keys(bundle);
+    const files = names.filter((f) => /\.(js|css|wasm)$/.test(f) && !ON_DEMAND.test(f));
+    const fonts = names.filter((f) => OFFLINE_FONT.test(f)).map((f) => `./${f}`);
     const shell = ['./', './icon.svg', './manifest.webmanifest', ...files.map((f) => `./${f}`)];
     const source = readFileSync(new URL('./src/sw.js', import.meta.url), 'utf8');
     const version = createHash('sha256')
-      .update(source + shell.join())
+      .update(source + shell.join() + fonts.join())
       .digest('hex')
       .slice(0, 12);
     this.emitFile({
       type: 'asset',
       fileName: 'sw.js',
-      source: source.replace('__VERSION__', version).replace("['__SHELL__']", JSON.stringify(shell)),
+      source: source
+        .replace('__VERSION__', version)
+        .replace("['__SHELL__']", JSON.stringify(shell))
+        .replace("['__FONTS__']", JSON.stringify(fonts)),
     });
   },
 });

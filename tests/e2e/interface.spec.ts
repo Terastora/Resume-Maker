@@ -134,6 +134,51 @@ test('works offline after the first visit, including PDF export', async ({ page,
   await download;
 });
 
+const TEMPLATES = [
+  'Minimal Professional',
+  'Modern Corporate',
+  'Academic',
+  'Developer',
+  'Executive',
+  'Creative Professional',
+  'Elegant Editorial',
+  'Compact Graduate',
+  'Classic',
+  'Modern (?!Corporate)',
+  'Elegant (?!Editorial)',
+];
+
+for (const template of TEMPLATES) {
+  test(`exports offline after a single visit: ${template}`, async ({ page, context }) => {
+    await page.goto('./');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    // Only the library has been shown, so the template has not loaded its own fonts yet.
+    await context.setOffline(true);
+    await createExample(page, template);
+    await page.locator('.row-main', { hasText: 'Personal details' }).click();
+    await page.getByRole('textbox', { name: 'Full name' }).fill('Łucja Şahin Dvořák Đăng');
+    await expect(sheets(page).first()).toContainText('Łucja Şahin Dvořák Đăng');
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    const download = page.waitForEvent('download', { timeout: 10_000 });
+    await page.getByRole('button', { name: 'Export PDF' }).click();
+    await download;
+  });
+}
+
+test('explains a missing font when exporting offline', async ({ page, context }) => {
+  await createExample(page);
+  await saved(page);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.locator('.row-main', { hasText: 'Personal details' }).click();
+  await context.setOffline(true);
+  await page.reload();
+  await page.locator('.row-main', { hasText: 'Personal details' }).click();
+  await page.getByRole('textbox', { name: 'Full name' }).fill('Мария Иванова');
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'Export PDF' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Connect to the internet and try again');
+});
+
 test('only contacts its own server', async ({ page }) => {
   const other: string[] = [];
   page.on('request', (r) => !/^(http:\/\/localhost:4173\/|data:|blob:)/.test(r.url()) && other.push(r.url()));
