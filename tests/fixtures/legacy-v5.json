@@ -1,0 +1,133 @@
+{
+  "v": 5,
+  "design": {
+    "template": "classic",
+    "font": "Inter, sans-serif",
+    "density": "normal",
+    "accent": "#2563eb",
+    "zoom": 1,
+    "showPhoto": false,
+    "photo": null,
+    "photoSize": "2",
+    "photoShape": "square",
+    "photoPos": "left",
+    "skillsLayout": "inline",
+    "fitK": 0.0413055419921875,
+    "autoFit": true,
+    "bodyCols": "1",
+    "padScale": 0.8
+  },
+  "titles": {
+    "summary": "Profile",
+    "experience": "Experience",
+    "education": "Education",
+    "projects": "Projects",
+    "skills": "Technical skills",
+    "certifications": "Certifications",
+    "languages": "Languages",
+    "awards": "Awards"
+  },
+  "mode": {
+    "summary": "detailed",
+    "experience": "detailed",
+    "education": "detailed",
+    "projects": "detailed",
+    "skills": "simple",
+    "certifications": "simple",
+    "languages": "simple",
+    "awards": "simple"
+  },
+  "simple": {
+    "skills": "JavaScript / TypeScript\nReact, Next.js\nPython\nSQL, PostgreSQL\nGit and GitHub Actions\nHTML/CSS, Tailwind\nData structures and algorithms",
+    "certifications": "Meta Front-End Developer Certificate — Coursera, 2025\nAWS Certified Cloud Practitioner — Amazon, 2025",
+    "languages": "English — Native\nSpanish — Conversational",
+    "awards": "Dean’s List — 4 semesters, 2023–2025\n2nd place, UT Austin Hackathon — 2024",
+    "projects": ""
+  },
+  "show": {
+    "summary": true,
+    "experience": true,
+    "education": true,
+    "projects": true,
+    "skills": true,
+    "certifications": true,
+    "languages": true,
+    "awards": true
+  },
+  "order": [
+    "summary",
+    "education",
+    "experience",
+    "projects",
+    "skills",
+    "certifications",
+    "awards",
+    "languages"
+  ],
+  "custom": [
+    {
+      "title": "Activities",
+      "items": "Computer Science Society — events lead\nOpen-source contributor: 12 merged PRs in 2025",
+      "show": true
+    }
+  ],
+  "personal": {
+    "name": "Alex Morgan",
+    "title": "Computer Science Student · Frontend Developer",
+    "email": "alex.morgan@email.com",
+    "phone": "+1 512 555 0134",
+    "location": "Austin, TX",
+    "website": "alexmorgan.dev",
+    "linkedin": "linkedin.com/in/alexmorgan",
+    "github": "github.com/alexmorgan",
+    "summary": "Third-year Computer Science student who ships. Built and deployed four web apps used by 800+ students on campus. Strong in React, TypeScript and SQL, with a summer of production experience at a data analytics company."
+  },
+  "experience": [
+    {
+      "role": "Software Engineering Intern",
+      "company": "Northwind Analytics",
+      "location": "Austin, TX",
+      "start": "2025-06",
+      "end": "2025-08",
+      "current": false,
+      "bullets": "Built 14 React components for the reporting dashboard used by 40k companies.\nRaised test coverage on the billing module from 42% to 78% with Jest.\nClosed 23 backlog bugs, 4 of them high severity."
+    },
+    {
+      "role": "Peer Tutor, Intro to Programming",
+      "company": "University of Texas at Austin",
+      "location": "Austin, TX",
+      "start": "2024-09",
+      "end": "",
+      "current": true,
+      "bullets": "Coach 8 students weekly in Python and data structures.\nWrote a study-guide repo now used by 300+ students each semester."
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc Computer Science",
+      "school": "University of Texas at Austin",
+      "location": "Austin, TX",
+      "start": "2023-08",
+      "end": "2027-05",
+      "notes": "GPA 3.8 / 4.0\nRelevant coursework: data structures, algorithms, databases, web systems"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Ledgerline",
+      "tech": "React, TypeScript, D3",
+      "link": "github.com/alexmorgan/ledgerline",
+      "bullets": "Cash-flow visualiser for students, 300+ GitHub stars.\nDeployed on Vercel with CI checks on every pull request."
+    },
+    {
+      "name": "StudySync",
+      "tech": "Next.js, PostgreSQL",
+      "link": "studysync.app",
+      "bullets": "Shared study planner used by 500 students on campus.\nCut average planning time from 40 minutes to 10 in user testing."
+    }
+  ],
+  "skills": [],
+  "certifications": [],
+  "languages": [],
+  "awards": []
+}
