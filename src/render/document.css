@@ -1,0 +1,355 @@
+/*
+ * Styles for the resume itself. Shared by preview, thumbnails, print and the PDF exporter.
+ *
+ * Rules:
+ *  - Vertical margins are not used; layout.ts sets the space between blocks.
+ *  - No generated content: the PDF exporter reads real text nodes, backgrounds and borders.
+ */
+.rs-page {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--text);
+  background: var(--page);
+  font-family: var(--font-body);
+  font-size: var(--size);
+  font-weight: var(--weight);
+  line-height: var(--leading);
+  letter-spacing: var(--tracking);
+  /* Ligatures can turn into unmapped glyphs in extracted text. */
+  font-variant-ligatures: none;
+  font-kerning: normal;
+  font-synthesis: none;
+  text-size-adjust: none;
+  overflow-wrap: anywhere;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.rs-page *,
+.rs-measure * {
+  box-sizing: border-box;
+}
+.rs-page :is(h1, h2, h3, p) {
+  margin: 0;
+  font: inherit;
+}
+.rs-page a {
+  color: inherit;
+  text-decoration: none;
+}
+.rs-page p a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.15em;
+}
+.rs-measure {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  contain: strict;
+}
+.rs-frame,
+.rs-flow {
+  position: absolute;
+}
+.rs-sidefill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--side);
+}
+.rs-side {
+  color: var(--text);
+}
+
+/* ---------- header ---------- */
+.rs-header {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 5mm;
+}
+.rs-block .rs-headbox {
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+}
+.rs-headtext {
+  flex: 1;
+  min-width: 0;
+  text-align: var(--header-align);
+}
+.rs-header.end,
+.rs-headbox.end {
+  flex-direction: row-reverse;
+}
+.rs-block .rs-headbox.end {
+  flex-direction: column;
+}
+.rs-page .rs-name {
+  font-family: var(--font-name);
+  font-size: var(--name-size);
+  font-weight: var(--name-weight);
+  letter-spacing: var(--name-tracking);
+  text-transform: var(--name-case);
+  line-height: 1.15;
+  color: var(--name-color);
+}
+.rs-headline {
+  font-size: var(--headline-size);
+  text-transform: var(--headline-case);
+  letter-spacing: var(--headline-tracking);
+  line-height: 1.35;
+  color: var(--muted);
+  padding-top: 1pt;
+}
+.rs-contact {
+  font-size: 0.93em;
+  line-height: 1.5;
+  color: var(--muted);
+  padding-top: 3pt;
+}
+.rs-contact .sep {
+  white-space: pre;
+}
+.rs-contact .item {
+  display: inline-block;
+  max-width: 100%;
+}
+.rs-contact.stacked .item {
+  display: block;
+}
+.rs-header.split {
+  align-items: flex-end;
+}
+.rs-header.split .rs-contact {
+  flex: 0 1 auto;
+  max-width: 45%;
+  text-align: end;
+  padding-top: 0;
+}
+.rs-header.split .rs-headtext {
+  text-align: start;
+}
+.rs-header.band {
+  background: var(--band);
+  color: var(--band-text);
+  --muted: var(--band-text);
+  --name-color: var(--band-text);
+}
+.rs-header.rule-thin {
+  border-bottom: 0.5pt solid var(--line-strong);
+}
+.rs-header.rule-thick {
+  border-bottom: 1.75pt solid var(--accent);
+}
+.rs-header.rule-double {
+  border-bottom: 2.25pt double var(--accent);
+}
+.rs-header:is(.rule-thin, .rule-thick, .rule-double):not(.band) {
+  padding-bottom: 7pt;
+}
+.rs-photo {
+  position: relative;
+  flex: none;
+  width: var(--photo);
+  height: var(--photo);
+  overflow: hidden;
+}
+.rs-photo img {
+  position: absolute;
+  max-width: none;
+}
+.rs-photo.rounded {
+  border-radius: 2.5mm;
+}
+.rs-photo.circle {
+  border-radius: 50%;
+}
+.rs-side .rs-photo {
+  align-self: center;
+}
+
+/* ---------- section headings ---------- */
+.rs-page .rs-heading {
+  font-family: var(--font-section);
+  font-size: var(--heading-size);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+  text-transform: var(--heading-case);
+  text-align: var(--heading-align);
+  line-height: 1.3;
+  color: var(--heading-color);
+}
+.rs-heading.below {
+  border-bottom: var(--divider);
+  padding-bottom: 1.5pt;
+}
+.rs-heading.above {
+  border-top: var(--divider);
+  padding-top: 4pt;
+}
+.rs-heading.bar {
+  border-inline-start: var(--divider);
+  padding-inline-start: 6pt;
+}
+/* Headings in the margin take no height, so content starts beside them. */
+.rs-heading.aside {
+  height: 0;
+  overflow: visible;
+}
+.rs-heading.aside > span {
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--gutter));
+  width: calc(var(--gutter) - 5mm);
+  line-height: 1.3;
+}
+
+/* ---------- entries ---------- */
+.rs-block {
+  position: relative;
+}
+.rs-block.dated {
+  padding-inline-start: var(--gutter);
+}
+.rs-block.dated .rs-date {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  width: calc(var(--gutter) - 3mm);
+}
+.rs-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+}
+.rs-row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.rs-row > .rs-date {
+  flex: none;
+  max-width: 45%;
+  text-align: end;
+}
+.rs-page h3 {
+  display: inline;
+  font-weight: var(--title-weight);
+}
+.rs-date {
+  font-size: 0.93em;
+  color: var(--muted);
+}
+.rs-sub.italic {
+  font-style: italic;
+}
+.rs-sub.accent {
+  color: var(--accent);
+}
+.rs-meta,
+.rs-url {
+  color: var(--muted);
+}
+.rs-url {
+  font-size: 0.95em;
+}
+.rs-page p {
+  text-align: var(--align);
+}
+.rs-page p.flush {
+  text-align-last: justify;
+}
+.rs-li {
+  display: flex;
+}
+.rs-li > .mark {
+  flex: none;
+  width: var(--indent);
+}
+.rs-li .square {
+  display: inline-block;
+  width: 0.32em;
+  height: 0.32em;
+  margin-bottom: 0.16em;
+  background: currentcolor;
+}
+.rs-li.num > .mark {
+  min-width: 1.6em;
+}
+.rs-li > p {
+  flex: 1;
+  min-width: 0;
+}
+.rs-page b {
+  font-weight: 700;
+}
+.rs-page i {
+  font-style: italic;
+}
+.rs-page u {
+  text-decoration: underline;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.15em;
+}
+
+/* ---------- short lists ---------- */
+.rs-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--bullet-gap) 6mm;
+}
+.rs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3pt 4pt;
+}
+.rs-chips > span {
+  border: 0.5pt solid var(--line);
+  border-radius: 2pt;
+  padding: 0.5pt 5pt;
+  font-size: 0.93em;
+}
+.rs-level {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+}
+.rs-level > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.rs-track {
+  flex: none;
+  width: 34%;
+  height: 3pt;
+  background: var(--line);
+}
+.rs-track > i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* ---------- running elements ---------- */
+.rs-running {
+  position: absolute;
+  font-size: 8.5pt;
+  line-height: 1.2;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 5mm;
+}
+.rs-running > span {
+  flex: 1;
+}
+.rs-running > :nth-child(2) {
+  text-align: center;
+}
+.rs-running > :nth-child(3) {
+  text-align: end;
+}
