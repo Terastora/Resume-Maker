@@ -1,0 +1,14 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+coverage/
+*.log
+*.local
+.env*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.zip
+*.bundle

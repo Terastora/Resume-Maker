@@ -1,0 +1,38 @@
+import { COMPACT_SECTIONS } from '../../model/sections';
+import type { Template } from '..';
+
+export default {
+  id: 'elegant',
+  name: 'Elegant',
+  description: 'The original gray side column holding the name, contact details and skills.',
+  category: 'Original',
+  machineReadable: false,
+  order: 11,
+  sideSections: COMPACT_SECTIONS,
+  design: {
+    layout: 'side-left',
+    sideWidth: 31,
+    columnGap: 9,
+    marginTop: 9,
+    marginBottom: 9,
+    marginLeft: 6,
+    marginRight: 9,
+    fontBody: 'Inter',
+    fontSize: 9.6,
+    lineHeight: 1.42,
+    accent: '#2563EB',
+    sideColor: '#F2F3F5',
+    headerStyle: 'sidebar',
+    headerAlign: 'center',
+    nameSize: 15,
+    headlineSize: 8.7,
+    headlineCase: 'uppercase',
+    headerGap: 8,
+    sectionGap: 10,
+    headingSize: 8.2,
+    headingCase: 'uppercase',
+    headingSpacing: 1.2,
+    subtitleStyle: 'italic',
+    listStyle: 'chips',
+  },
+} satisfies Template;
