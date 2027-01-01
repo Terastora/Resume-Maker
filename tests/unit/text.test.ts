@@ -6,6 +6,11 @@ import { toMarkdown, toPlainText } from '../../src/export/text';
 import { sampleDoc } from '../../src/model/sample';
 
 describe('dates', () => {
+  it('puts the year first in East Asian languages', () => {
+    expect(formatDate('2020-04', 'MMM YYYY', 'ja')).toBe('2020年4月');
+    expect(formatDate('2020', 'MMM YYYY', 'ja')).toBe('2020');
+  });
+
   it.each([
     ['2024', '2024'],
     ['2024-05', '2024-05'],

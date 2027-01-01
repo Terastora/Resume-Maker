@@ -48,7 +48,10 @@ export function formatDate(value: string, format: string, lang = 'en'): string {
       return new Intl.DateTimeFormat('en', o).format(date);
     }
   };
-  if (format === 'locale') return intl({ year: 'numeric', month: 'short', ...(d ? { day: 'numeric' } : {}) });
+  // Names of months cannot be separated from the year in East Asian dates.
+  const eastAsian = /^(ja|zh|ko)/.test(lang) && format.includes('MMM');
+  if (format === 'locale' || eastAsian)
+    return intl({ year: 'numeric', month: 'short', ...(d ? { day: 'numeric' } : {}) });
   const fmt = d ? format : format.replace(/D[ ,]*/, '');
   return fmt.replace(/MMMM|MMM|MM|YYYY|D/g, (t) => {
     if (t === 'YYYY') return y!;

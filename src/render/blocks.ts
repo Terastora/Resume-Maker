@@ -291,6 +291,8 @@ function addSection(s: SectionView, flow: Block[], base: Record<string, string>,
       const from = flow.length;
       lines(body, head ? HEAD_TO_BODY_PT : gap, d, e.id, dated);
       if (!head && flow[from]) flow[from].breakBefore = e.breakBefore;
+      // The last item never starts a page alone.
+      if (flow.length - from > 1) flow.at(-2)!.keepNext = true;
     });
   } else if (s.isList) {
     const from = flow.length;
@@ -392,7 +394,9 @@ function addList(
     case 'chips': {
       const tags = (items: string[]) => h('div', 'rs-chips', ...items.map((t) => h('span', '', t)));
       if (!labelled) {
-        push(tags(s.lines.map(lineText)), firstGap, d);
+        // A single line separated by commas is a list as well.
+        const only = s.lines.length === 1 && !s.lines[0]!.entryId ? lineText(s.lines[0]!).split(/\s*[,;]\s*/) : [];
+        push(tags(only.length > 1 ? only.filter(Boolean) : s.lines.map(lineText)), firstGap, d);
         break;
       }
       s.lines.forEach((l, i) => {

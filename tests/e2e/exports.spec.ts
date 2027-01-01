@@ -38,7 +38,9 @@ test('exports several pages that match the preview, and a page range', async ({ 
     // Same words on the same page, in the same order, without repetition.
     expect(squeeze(all.pages[i]!)).toBe(squeeze(await sheets(page).nth(i).locator('.rs-page').innerText()));
   }
-  const second = await readPdf((await exportAs(page, 'PDF', () => page.getByRole('textbox', { name: 'Pages' }).fill('2'))).data);
+  const second = await readPdf(
+    (await exportAs(page, 'PDF', () => page.getByRole('textbox', { name: 'Pages' }).fill('2'))).data,
+  );
   expect(second.pages).toEqual([all.pages[1]]);
 });
 

@@ -133,7 +133,7 @@ const editMenu = (): MenuItem[] => {
   ];
 };
 
-const viewMenu = (preview: () => void): MenuItem[] => {
+const viewMenu = (preview: () => void, inspector: { open: boolean; toggle: () => void }): MenuItem[] => {
   const { prefs } = app.get();
   return [
     {
@@ -145,8 +145,8 @@ const viewMenu = (preview: () => void): MenuItem[] => {
     {
       label: 'Inspector',
       shortcut: 'Alt+2',
-      checked: prefs.rightOpen,
-      run: () => setPrefs({ rightOpen: !prefs.rightOpen }),
+      checked: inspector.open,
+      run: inspector.toggle,
     },
     { label: 'Preview without panels', shortcut: 'Alt+3', run: preview },
     { label: 'Show margins', checked: prefs.guides, run: () => setPrefs({ guides: !prefs.guides }) },
@@ -372,6 +372,18 @@ function FitNotice() {
 const inField = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
+function useMedia(query: string): boolean {
+  const [matches, setMatches] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const media = matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, [query]);
+  return matches;
+}
+
 /* ---------- editor ---------- */
 
 export function Editor({ doc }: { doc: ResumeDoc }) {
@@ -381,6 +393,13 @@ export function Editor({ doc }: { doc: ResumeDoc }) {
   const [tab, setTab] = useState<Tab>('design');
   const [view, setView] = useState<View>('content');
   const [preview, setPreview] = useState(false);
+  const small = useMedia('(max-width: 760px)');
+  // On medium screens the inspector covers part of the page, so it starts closed and is not remembered.
+  const narrow = useMedia('(max-width: 1180px)');
+  const [drawer, setDrawer] = useState(false);
+  const inspectorOpen = narrow ? drawer : prefs.rightOpen;
+  const toggleInspector = useRef(() => {});
+  toggleInspector.current = () => (narrow ? setDrawer(!drawer) : setPrefs({ rightOpen: !prefs.rightOpen }));
   const exitRef = useRef<HTMLButtonElement>(null);
   const findings = useFindings(doc);
   const attention = findings.filter((f) => f.severity !== 'suggestion').length;
@@ -413,7 +432,7 @@ export function Editor({ doc }: { doc: ResumeDoc }) {
       } else if (e.altKey && !ctrl) {
         // `code` is used because Alt changes the character on some keyboards.
         if (e.code === 'Digit1') run(() => setPrefs({ leftOpen: !now.leftOpen }));
-        else if (e.code === 'Digit2') run(() => setPrefs({ rightOpen: !now.rightOpen }));
+        else if (e.code === 'Digit2') run(() => toggleInspector.current());
         else if (e.code === 'Digit3') run(() => setPreview((p) => !p));
         else if (e.code === 'Equal') run(() => zoomBy(ZOOM_STEP));
         else if (e.code === 'Minus') run(() => zoomBy(1 / ZOOM_STEP));
@@ -435,11 +454,10 @@ export function Editor({ doc }: { doc: ResumeDoc }) {
     if (v === 'design' && tab === 'review') setTab('design');
     if (v === 'review') setTab('review');
   };
-  const small = () => matchMedia('(max-width: 760px)').matches;
   const menus: [string, () => MenuItem[]][] = [
     ['File', () => fileMenu(doc)],
     ['Edit', editMenu],
-    ['View', () => viewMenu(() => setPreview(true))],
+    ['View', () => viewMenu(() => setPreview(true), { open: inspectorOpen, toggle: toggleInspector.current })],
     ['Document', () => documentMenu(doc)],
     ['Help', helpMenu],
   ];
@@ -472,8 +490,8 @@ export function Editor({ doc }: { doc: ResumeDoc }) {
     document.getElementById(`tab-${next}`)?.focus();
   };
   // Small screens show every panel through the tabs at the bottom, whatever the desktop layout is.
-  const left = prefs.leftOpen || small();
-  const right = prefs.rightOpen || small();
+  const left = prefs.leftOpen || small;
+  const right = inspectorOpen || small;
 
   return (
     <div class={`editor ${preview ? 'previewing' : ''}`}>
@@ -529,8 +547,8 @@ export function Editor({ doc }: { doc: ResumeDoc }) {
           <IconButton
             class="hide-small"
             label="Inspector"
-            aria-pressed={prefs.rightOpen}
-            onClick={() => setPrefs({ rightOpen: !prefs.rightOpen })}
+            aria-pressed={inspectorOpen}
+            onClick={() => toggleInspector.current()}
           >
             <PanelRight size={17} />
           </IconButton>
@@ -571,7 +589,7 @@ export function Editor({ doc }: { doc: ResumeDoc }) {
           <Canvas
             doc={doc}
             onPick={() => {
-              if (small()) setView('content');
+              if (small) setView('content');
             }}
           />
         </section>
@@ -603,7 +621,7 @@ export function Editor({ doc }: { doc: ResumeDoc }) {
               {tab === 'design' && <DesignTab doc={doc} />}
               {tab === 'templates' && <TemplatesTab doc={doc} />}
               {tab === 'review' && (
-                <ReviewTab doc={doc} findings={findings} onPick={() => small() && setView('content')} />
+                <ReviewTab doc={doc} findings={findings} onPick={() => small && setView('content')} />
               )}
             </div>
           </section>

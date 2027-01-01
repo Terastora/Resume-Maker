@@ -346,6 +346,7 @@
 }
 .rs-running > span {
   flex: 1;
+  white-space: nowrap;
 }
 .rs-running > :nth-child(2) {
   text-align: center;
