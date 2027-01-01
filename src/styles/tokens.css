@@ -1,0 +1,95 @@
+/* Design tokens. See docs/design-system.md. Components use these names, never raw values. */
+:root {
+  color-scheme: light;
+  --bg: #f3f4f2;
+  --canvas: #e3e6e3;
+  --panel: #ffffff;
+  --surface: #e9ece9;
+  --hover: #eef0ee;
+  --ink: #202722;
+  --ink-2: #5a635d;
+  --line: #d8ddd8;
+  --line-strong: #848e87;
+  --accent: #285c49;
+  --accent-hover: #1f4a3a;
+  --accent-ink: #ffffff;
+  --accent-soft: #e1ebe5;
+  --danger: #a32e26;
+  --danger-soft: #f8e9e7;
+  --warn: #7f5200;
+  --warn-soft: #f8efdc;
+  --info: #2f5577;
+  --shadow-menu: 0 6px 20px rgb(20 30 24 / 16%);
+  --shadow-page: 0 1px 2px rgb(20 30 24 / 14%), 0 4px 16px rgb(20 30 24 / 10%);
+
+  --font-ui: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Source Serif 4', Georgia, serif;
+  --font-num: 'IBM Plex Mono', ui-monospace, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 21px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+
+  --control: 32px;
+  --row: 36px;
+  --speed: 120ms;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #151917;
+  --canvas: #0f1311;
+  --panel: #1d2320;
+  --surface: #252d28;
+  --hover: #28312c;
+  --ink: #e8ede9;
+  --ink-2: #a2ada5;
+  --line: #343e37;
+  --line-strong: #77837b;
+  --accent: #79b69b;
+  --accent-hover: #8fc6ad;
+  --accent-ink: #10201a;
+  --accent-soft: #24382f;
+  --danger: #ee9389;
+  --danger-soft: #3a2321;
+  --warn: #e0b566;
+  --warn-soft: #352b18;
+  --info: #93b8d8;
+  --shadow-menu: 0 8px 24px rgb(0 0 0 / 50%);
+  --shadow-page: 0 1px 2px rgb(0 0 0 / 50%), 0 4px 16px rgb(0 0 0 / 35%);
+}
+
+[data-density='compact'] {
+  --control: 28px;
+  --row: 30px;
+  --s3: 10px;
+  --s4: 12px;
+}
+
+/* Touch screens need larger targets whatever the density. */
+@media (pointer: coarse) {
+  :root,
+  [data-density='compact'] {
+    --control: 40px;
+    --row: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --speed: 0ms;
+  }
+}

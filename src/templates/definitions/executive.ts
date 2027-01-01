@@ -3,7 +3,7 @@ import type { Template } from '..';
 export default {
   id: 'executive',
   name: 'Executive',
-  description: 'Centered serif headings, organisation first, generous margins for senior roles.',
+  description: 'Centered serif headings, organization first, generous margins for senior roles.',
   category: 'Professional',
   machineReadable: true,
   order: 5,

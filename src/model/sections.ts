@@ -20,7 +20,7 @@ const role = (title: string, subtitle: string, item: string): Omit<SectionSpec, 
   fields: { title, subtitle, location: 'Location', dates: 'Dates', url: 'Link', body: 'Description' },
 });
 
-const job = (title: string, item: string) => ({ ...role(title, 'Organisation', item), organisation: true });
+const job = (title: string, item: string) => ({ ...role(title, 'Organization', item), organisation: true });
 
 const dated = (title: string, subtitle: string, item: string): Omit<SectionSpec, 'label' | 'group'> => ({
   mode: 'entries',
@@ -43,7 +43,7 @@ export const SECTION_SPECS = {
   education: {
     label: 'Education',
     group: 'Core',
-    ...role('Degree or programme', 'School', 'education'),
+    ...role('Degree or program', 'School', 'education'),
     organisation: true,
   },
   projects: { label: 'Projects', group: 'Core', ...role('Project name', 'Technologies or role', 'project') },
@@ -69,7 +69,7 @@ export const SECTION_SPECS = {
   development: {
     label: 'Professional development',
     group: 'Skills',
-    ...dated('Course or programme', 'Provider', 'course'),
+    ...dated('Course or program', 'Provider', 'course'),
   },
   coursework: {
     label: 'Relevant coursework',
@@ -99,7 +99,7 @@ export const SECTION_SPECS = {
     group: 'Additional',
     mode: 'entries',
     item: 'reference',
-    fields: { title: 'Name', subtitle: 'Position and organisation', url: 'Email or link', body: 'Contact details' },
+    fields: { title: 'Name', subtitle: 'Position and organization', url: 'Email or link', body: 'Contact details' },
   },
   custom: { label: 'Custom section', group: 'Additional', ...role('Title', 'Subtitle', 'entry') },
 } satisfies Record<string, SectionSpec>;

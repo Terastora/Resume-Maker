@@ -2,7 +2,7 @@
 import { copyDoc } from '../model/create';
 import { migrate } from '../model/migrate';
 import type { ResumeDoc, TemplatePreset } from '../model/types';
-import { collectAssets, listDocs, listPresets, putDoc } from '../storage/documents';
+import { LEGACY_KEY, collectAssets, listDocs, listPresets, putDoc } from '../storage/documents';
 import { loadPrefs, savePrefs, type Prefs } from '../storage/prefs';
 import { createStore } from './store';
 
@@ -42,7 +42,10 @@ let noticeId = 0;
 const NOTICE_MS = 5000;
 const NOTICE_ACTION_MS = 9000;
 
-export function notify(text: string, options: Pick<Notice, 'action'> & { kind?: Notice['kind'] } = {}): void {
+export function notify(
+  text: string,
+  options: Pick<Notice, 'action'> & { kind?: Notice['kind']; sticky?: boolean } = {},
+): void {
   const notice: Notice = {
     id: ++noticeId,
     text,
@@ -51,7 +54,8 @@ export function notify(text: string, options: Pick<Notice, 'action'> & { kind?: 
   };
   app.set({ notices: [...app.get().notices.slice(-2), notice] });
   // Errors stay until dismissed so they cannot be missed.
-  if (notice.kind !== 'error') setTimeout(() => dismiss(notice.id), notice.action ? NOTICE_ACTION_MS : NOTICE_MS);
+  if (notice.kind !== 'error' && !options.sticky)
+    setTimeout(() => dismiss(notice.id), notice.action ? NOTICE_ACTION_MS : NOTICE_MS);
 }
 
 export const dismiss = (id: number): void => app.set({ notices: app.get().notices.filter((n) => n.id !== id) });
@@ -63,8 +67,6 @@ export async function refreshLibrary(): Promise<void> {
   app.set({ docs, presets, ready: true });
   if (damaged) notify(`${damaged} saved document(s) could not be read.`, { kind: 'error' });
 }
-
-const LEGACY_KEY = 'venice_resume_studio_v1';
 
 /** Opens the resume left in localStorage by version 1 once. The original entry is not touched. */
 async function importLegacyStorage(): Promise<void> {

@@ -1,8 +1,63 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+
+/**
+ * Everything is served with the application, so nothing else needs to be reachable. Inline styles
+ * are needed for computed page geometry; WebAssembly decompresses fonts for PDF export.
+ */
+const CSP = [
+  "default-src 'none'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' data: blob:",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
+/** Fonts used by the interface and the default templates, kept for offline use from the first visit. */
+const CORE_FONT = /(source-sans-3|source-serif-4|ibm-plex-mono)-latin-(400|600|700)-normal/;
+
+/** East Asian fonts and the PDF reader are large and rarely needed; they are kept after their first use. */
+const ON_DEMAND = /assets\/(400|700|pdf|pdf\.worker[^/]*)-[\w-]+\.(js|css)$/;
+
+/** Adds the content security policy and the service worker to production builds. */
+const production = (): Plugin => ({
+  name: 'production-files',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: () => [
+      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
+    ],
+  },
+  generateBundle(_, bundle) {
+    const files = Object.keys(bundle).filter(
+      (f) => (/\.(js|css|wasm)$/.test(f) && !ON_DEMAND.test(f)) || CORE_FONT.test(f),
+    );
+    const shell = ['./', './icon.svg', './manifest.webmanifest', ...files.map((f) => `./${f}`)];
+    const source = readFileSync(new URL('./src/sw.js', import.meta.url), 'utf8');
+    const version = createHash('sha256')
+      .update(source + shell.join())
+      .digest('hex')
+      .slice(0, 12);
+    this.emitFile({
+      type: 'asset',
+      fileName: 'sw.js',
+      source: source.replace('__VERSION__', version).replace("['__SHELL__']", JSON.stringify(shell)),
+    });
+  },
+});
 
 export default defineConfig({
   // Relative paths let the build run from any folder, including a GitHub Pages project site.
   base: './',
+  plugins: [production()],
   // Loaded on demand; listing them avoids a page reload the first time each is used in development.
   optimizeDeps: { include: ['pdfkit', 'woff2-encoder/decompress', 'pdfjs-dist', 'fflate', 'lucide-preact'] },
   build: {

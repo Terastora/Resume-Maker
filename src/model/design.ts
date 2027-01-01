@@ -441,8 +441,8 @@ export const PROPS: Record<DesignKey, Prop> = {
     'Entries',
     'Title arrangement',
     [
-      ['stacked', 'Title, then organisation'],
-      ['org-first', 'Organisation, then title'],
+      ['stacked', 'Title, then organization'],
+      ['org-first', 'Organization, then title'],
       ['inline', 'All on one line'],
     ],
     'stacked',
@@ -494,7 +494,7 @@ export const PROPS: Record<DesignKey, Prop> = {
   titleWeight: sel('Entries', 'Title weight', weights, '700', { scope: SE }),
   subtitleStyle: sel(
     'Entries',
-    'Organisation style',
+    'Organization style',
     [
       ['normal', 'Regular'],
       ['italic', 'Italic'],

@@ -133,7 +133,7 @@ const dates: Rule = ({ doc }) => {
           ...at,
           id: `date:${e.id}:${d}`,
           severity: 'suggestion',
-          message: `${name}: "${d}" is shown as typed because it was not recognised as a date.`,
+          message: `${name}: "${d}" is shown as typed because it was not recognized as a date.`,
         });
       } else if (d) precision.set(d.length, (precision.get(d.length) ?? 0) + 1);
     }
@@ -274,7 +274,7 @@ const extraction: Rule = ({ design: d, doc }) => {
         kind: 'format',
         severity: 'warning',
         section: s.id,
-        message: `The ${spec.label.toLowerCase()} section has no heading, so it may not be recognised.`,
+        message: `The ${spec.label.toLowerCase()} section has no heading, so it may not be recognized.`,
       });
     }
   }

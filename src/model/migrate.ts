@@ -143,7 +143,7 @@ function fromCurrent(raw: Raw): MigrationResult {
   for (const k of Object.keys(raw)) if (!DOC_KEYS.has(k)) unsupported[k] = raw[k];
   const design = validateDesign(raw.design, rejected);
   if (rejected.length) {
-    warnings.push(`Some design settings were not recognised and were reset: ${[...new Set(rejected)].join(', ')}.`);
+    warnings.push(`Some design settings were not recognized and were reset: ${[...new Set(rejected)].join(', ')}.`);
   }
   const extras = Object.keys(unsupported);
   if (extras.length) warnings.push(`Unsupported properties were kept but have no effect: ${extras.join(', ')}.`);

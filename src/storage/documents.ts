@@ -170,3 +170,15 @@ export const putPreset = (preset: TemplatePreset): Promise<void> =>
 
 export const removePreset = (id: string): Promise<void> =>
   transact(['presets'], 'readwrite', (s) => void s('presets').delete(id));
+
+/* ---------- removal ---------- */
+
+export const LEGACY_KEY = 'venice_resume_studio_v1';
+
+/** Removes everything the application stores in this browser, including data from version 1. */
+export async function deleteAllData(): Promise<void> {
+  await transact(['docs', 'snapshots', 'assets', 'presets'], 'readwrite', (s) => {
+    for (const name of ['docs', 'snapshots', 'assets', 'presets'] as const) s(name).clear();
+  });
+  localStorage.removeItem(LEGACY_KEY);
+}
