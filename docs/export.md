@@ -29,4 +29,4 @@ These are written from the shared view. The Word file uses real heading styles, 
 
 ## Checking an export
 
-**Review → Check PDF text** exports the document, reads the text back with PDF.js and compares it with the content.
+**Review → Read text from PDF** exports the document, reads the text back with PDF.js and compares it with the content.

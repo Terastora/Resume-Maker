@@ -104,7 +104,7 @@ The full browser test suite runs in Chrome. Writing a resume and exporting a PDF
 - Word export keeps content and basic styling, not the page design.
 - Imported PDF and Word files are read as text. Scanned PDFs contain no text and cannot be imported.
 - Documents do not synchronize between devices. Move them with a backup or a JSON file.
-- The interface is in English. Resume headings, dates and spell-check language can be changed for each document.
+- The interface is in English. Headings can be renamed, and each document has its own language for dates and for spell checking of descriptions.
 - East Asian fonts and the PDF reader become available offline only after they have been used once online.
 
 ## Documentation

@@ -70,6 +70,7 @@ export function RichField({
   const ref = useRef<HTMLDivElement>(null);
   const emitted = useRef<string | null>(null);
   const revision = useStore(editor, (s) => s.revision);
+  const lang = useStore(editor, (s) => s.doc?.lang);
   const [active, setActive] = useState('');
   const id = useId();
 
@@ -186,6 +187,7 @@ export function RichField({
           aria-multiline="true"
           aria-labelledby={id}
           contentEditable
+          lang={lang}
           spellcheck
           data-placeholder={placeholder}
           onFocus={() => command('defaultParagraphSeparator', 'p')}
