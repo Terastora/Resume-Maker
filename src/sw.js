@@ -28,12 +28,15 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(respond(request));
 });
 
+/** Servers may answer with `Vary: Origin`, which would hide stored files from font and module requests. */
+const MATCH = { ignoreSearch: true, ignoreVary: true };
+
 async function respond(request) {
   const shell = await caches.open(SHELL);
-  const stored = await shell.match(request.mode === 'navigate' ? './' : request, { ignoreSearch: true });
+  const stored = await shell.match(request.mode === 'navigate' ? './' : request, MATCH);
   if (stored) return stored;
   const assets = await caches.open(ASSETS);
-  const kept = await assets.match(request);
+  const kept = await assets.match(request, MATCH);
   if (kept) return kept;
   const response = await fetch(request);
   if (response.ok && request.url.includes('/assets/')) await assets.put(request, response.clone());

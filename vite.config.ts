@@ -21,7 +21,7 @@ const CSP = [
 ].join('; ');
 
 /** Fonts used by the interface and the default templates, kept for offline use from the first visit. */
-const CORE_FONT = /(source-sans-3|source-serif-4|ibm-plex-mono)-latin-(400|600|700)-normal/;
+const CORE_FONT = /source-sans-3-latin-\d+-|(source-serif-4|ibm-plex-mono)-latin-\d+-normal/;
 
 /** East Asian fonts and the PDF reader are large and rarely needed; they are kept after their first use. */
 const ON_DEMAND = /assets\/(400|700|pdf|pdf\.worker[^/]*)-[\w-]+\.(js|css)$/;
